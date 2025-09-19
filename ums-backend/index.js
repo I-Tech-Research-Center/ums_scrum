@@ -1,34 +1,44 @@
-const express = require('express');
-const cors = require('cors');
-const pool = require("./db");
+// backend/index.js
 require('dotenv').config();
+const express = require('express');
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+const cors = require('cors');
+const rateLimit = require('express-rate-limit');
+
+const authRoutes = require('./routes/auth');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+app.use(helmet());
 app.use(express.json());
+app.use(cookieParser());
+app.use(express.urlencoded({ extended: false }));
 
-
+// CORS: allow frontend origin and credentials
 app.use(cors({
-  origin: ["http://localhost:3000"], // your frontend dev server
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  credentials: true
+  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  credentials: true,
+}));
+
+// basic rate limiter - tune for your needs
+app.use(rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 200,
 }));
 
 
-app.get("/api/db-test", async (req, res) => {
-  try {
-    const result = await pool.query("SELECT NOW()");
-    res.json({ success: true, time: result.rows[0] });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, error: err.message });
-  }
-});
-
 app.get('/', (req, res) => {
-  res.send('Backend is running!');
+  res.send('Backend is running! Go to /api/health or /api/auth');
 });
 
-app.listen(PORT, () => console.log(`Backend running on port ${PORT} 🚀`));
+// routes
+app.use('/api/auth', authRoutes);
+
+// health
+app.get('/api/health', (req, res) => res.json({ ok: true }));
+
+
+
+app.listen(PORT, () => console.log(`Backend running on port ${PORT}`));
