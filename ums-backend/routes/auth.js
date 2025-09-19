@@ -12,20 +12,25 @@ const COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'lax',
-  // No maxAge here; we set when sending cookie
 };
 
+// Generate Access Token
 function signAccessToken(userId) {
-  return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: process.env.ACCESS_TOKEN_EXPIRES_IN || '15m' });
+  return jwt.sign(
+    { userId },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.ACCESS_TOKEN_EXPIRES_IN || '15m' }
+  );
 }
 
+// Generate Refresh Token
 async function createRefreshToken(userId) {
   const token = crypto.randomBytes(64).toString('hex');
   const expiresDays = parseInt(process.env.REFRESH_TOKEN_EXPIRES_DAYS || '7', 10);
   const expiresAt = new Date(Date.now() + expiresDays * 24 * 60 * 60 * 1000);
 
   await db.query(
-    `INSERT INTO refresh_tokens (token, user_id, expires_at) VALUES ($1, $2, $3)`,
+    `INSERT INTO refresh_tokens (token, user_id, expiry_date) VALUES ($1, $2, $3)`,
     [token, userId, expiresAt]
   );
   return { token, expiresAt };
@@ -34,7 +39,8 @@ async function createRefreshToken(userId) {
 /**
  * REGISTER
  */
-router.post('/register',
+router.post(
+  '/register',
   body('email').isEmail(),
   body('password').isLength({ min: 8 }),
   async (req, res) => {
@@ -44,19 +50,20 @@ router.post('/register',
     const { fullName, contact, role, email, dob, pob, sex, username, password } = req.body;
 
     try {
-      // check existing email
-      const exists = await db.query('SELECT id FROM users WHERE email = $1', [email]);
+      // Check existing email
+      const exists = await db.query('SELECT id FROM accounts WHERE email = $1', [email]);
       if (exists.rows.length) return res.status(400).json({ message: 'Email already in use' });
 
-      // hash password
-      const saltRounds = 12;
-      const password_hash = await bcrypt.hash(password, saltRounds);
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 12);
 
-      // insert user
+      // Insert user
       const insertRes = await db.query(
-        `INSERT INTO users (full_name, contact, role, email, dob, pob, sex, username, password_hash)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id, full_name, email`,
-        [fullName || null, contact || null, role || null, email, dob || null, pob || null, sex || null, username || null, password_hash]
+        `INSERT INTO accounts 
+         (name, number, role, email, date_of_birth, place_of_birth, sex, username, password, status)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'active')
+         RETURNING id, name, email, role`,
+        [fullName, contact, role, email, dob || null, pob || null, sex || null, username, hashedPassword]
       );
 
       const user = insertRes.rows[0];
@@ -64,11 +71,11 @@ router.post('/register',
       const accessToken = signAccessToken(user.id);
       const { token: refreshToken, expiresAt } = await createRefreshToken(user.id);
 
-      // set cookies
+      // Set cookies
       res.cookie('token', accessToken, { ...COOKIE_OPTIONS, maxAge: 15 * 60 * 1000 }); // 15 mins
-      res.cookie('refreshToken', refreshToken, { ...COOKIE_OPTIONS, maxAge: (expiresAt - Date.now()) });
+      res.cookie('refreshToken', refreshToken, { ...COOKIE_OPTIONS, maxAge: expiresAt - Date.now() });
 
-      return res.status(201).json({ user: { id: user.id, fullName: user.full_name, email: user.email } });
+      return res.status(201).json({ user: { id: user.id, fullName: user.name, email: user.email, role: user.role } });
     } catch (err) {
       console.error('register error', err);
       return res.status(500).json({ message: 'Server error' });
@@ -79,7 +86,8 @@ router.post('/register',
 /**
  * LOGIN
  */
-router.post('/login',
+router.post(
+  '/login',
   body('email').isEmail(),
   body('password').exists(),
   async (req, res) => {
@@ -88,21 +96,24 @@ router.post('/login',
 
     const { email, password } = req.body;
     try {
-      const userRes = await db.query('SELECT id, full_name, email, password_hash FROM users WHERE email = $1', [email]);
+      const userRes = await db.query(
+        'SELECT id, name, email, password FROM accounts WHERE email = $1',
+        [email]
+      );
       if (!userRes.rows.length) return res.status(400).json({ message: 'Invalid credentials' });
 
       const user = userRes.rows[0];
-      const match = await bcrypt.compare(password, user.password_hash);
+      const match = await bcrypt.compare(password, user.password);
       if (!match) return res.status(400).json({ message: 'Invalid credentials' });
 
-      // create tokens
+      // Create tokens
       const accessToken = signAccessToken(user.id);
       const { token: refreshToken, expiresAt } = await createRefreshToken(user.id);
 
       res.cookie('token', accessToken, { ...COOKIE_OPTIONS, maxAge: 15 * 60 * 1000 });
-      res.cookie('refreshToken', refreshToken, { ...COOKIE_OPTIONS, maxAge: (expiresAt - Date.now()) });
+      res.cookie('refreshToken', refreshToken, { ...COOKIE_OPTIONS, maxAge: expiresAt - Date.now() });
 
-      return res.json({ user: { id: user.id, fullName: user.full_name, email: user.email } });
+      return res.json({ user: { id: user.id, fullName: user.name, email: user.email, role: user.role } });
     } catch (err) {
       console.error('login error', err);
       return res.status(500).json({ message: 'Server error' });
@@ -111,24 +122,22 @@ router.post('/login',
 );
 
 /**
- * REFRESH
+ * REFRESH TOKEN
  */
 router.post('/refresh', async (req, res) => {
   try {
     const refreshToken = req.cookies?.refreshToken;
     if (!refreshToken) return res.status(401).json({ message: 'No refresh token' });
 
-    const tokenRes = await db.query('SELECT id, user_id, expires_at FROM refresh_tokens WHERE token = $1', [refreshToken]);
+    const tokenRes = await db.query('SELECT id, user_id, expiry_date FROM refresh_tokens WHERE token = $1', [refreshToken]);
     if (!tokenRes.rows.length) return res.status(401).json({ message: 'Invalid refresh token' });
 
     const tokenRow = tokenRes.rows[0];
-    if (new Date(tokenRow.expires_at) < new Date()) {
-      // delete expired token
+    if (new Date(tokenRow.expiry_date) < new Date()) {
       await db.query('DELETE FROM refresh_tokens WHERE id = $1', [tokenRow.id]);
       return res.status(401).json({ message: 'Refresh token expired' });
     }
 
-    // issue new access token
     const newAccess = signAccessToken(tokenRow.user_id);
     res.cookie('token', newAccess, { ...COOKIE_OPTIONS, maxAge: 15 * 60 * 1000 });
     return res.json({ ok: true });
@@ -157,12 +166,13 @@ router.post('/logout', async (req, res) => {
 });
 
 /**
- * AUTH MIDDLEWARE - verifies access token from cookie
+ * AUTH MIDDLEWARE
  */
 function authMiddleware(req, res, next) {
   try {
     const token = req.cookies?.token;
     if (!token) return res.status(401).json({ message: 'Not authenticated' });
+
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     req.userId = payload.userId;
     next();
@@ -173,14 +183,15 @@ function authMiddleware(req, res, next) {
 }
 
 /**
- * ME - get current user
+ * GET CURRENT USER
  */
 router.get('/me', authMiddleware, async (req, res) => {
   try {
-    const userRes = await db.query('SELECT id, full_name, email, role FROM users WHERE id = $1', [req.userId]);
+    const userRes = await db.query('SELECT id, name, email, role FROM accounts WHERE id = $1', [req.userId]);
     if (!userRes.rows.length) return res.status(404).json({ message: 'User not found' });
+
     const u = userRes.rows[0];
-    return res.json({ user: { id: u.id, fullName: u.full_name, email: u.email, role: u.role } });
+    return res.json({ user: { id: u.id, fullName: u.name, email: u.email, role: u.role } });
   } catch (err) {
     console.error('me error', err);
     return res.status(500).json({ message: 'Server error' });
