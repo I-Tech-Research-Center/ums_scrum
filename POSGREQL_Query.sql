@@ -198,6 +198,16 @@ CREATE TABLE backup_logs (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE refresh_tokens (
+  id SERIAL PRIMARY KEY,
+  token VARCHAR(255) NOT NULL,
+  user_id INT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  expiry_date TIMESTAMP NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+
 -- ==========================
 -- DATA INSERTIONS
 -- ==========================
