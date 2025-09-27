@@ -6,7 +6,16 @@ const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const db = require("../db");
 
+const rateLimit = require("express-rate-limit");
+
 const router = express.Router();
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // limit each IP to 10 requests per 15 minutes
+  message: "Too many attempts, please try again later",
+});
+
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -43,6 +52,7 @@ async function createRefreshToken(userId) {
  */
 router.post(
   "/register",
+  authLimiter,   // ← add it here
   body("email").isEmail(),
   body("password").isLength({ min: 8 }),
   async (req, res) => {
@@ -113,6 +123,7 @@ router.post(
       return res.status(201).json({
         user: {
           id: user.id,
+          username: user.username,
           fullName: user.name,
           email: user.email,
           role: user.role,
@@ -130,6 +141,7 @@ router.post(
  */
 router.post(
   "/login",
+  authLimiter,
   body("email").isEmail(),
   body("password").exists(),
   async (req, res) => {
@@ -141,7 +153,7 @@ router.post(
 
     try {
       const userRes = await db.query(
-        "SELECT id, name, email, password, role FROM accounts WHERE email = $1",
+        "SELECT id, name, email, password, role, username FROM accounts WHERE email = $1",
         [email]
       );
 
@@ -172,6 +184,7 @@ router.post(
       return res.json({
         user: {
           id: user.id,
+          username: user.username,
           fullName: user.name,
           email: user.email,
           role: user.role,
