@@ -7,10 +7,18 @@ const router = express.Router();
 router.get("/stats", async (req, res) => {
   try {
     // PostgreSQL queries
-    const enrolledResult = await db.query("SELECT COUNT(*) AS count FROM enrollment");
-    const lecturersResult = await db.query("SELECT COUNT(*) AS count FROM accounts WHERE role='teacher' ");
-    const paymentsResult = await db.query("SELECT COUNT(*) AS count FROM student_fees");
-    const messagesResult = await db.query("SELECT COUNT(*) AS count FROM messages ");
+    const enrolledResult = await db.query(
+      "SELECT COUNT(*) AS count FROM enrollment"
+    );
+    const lecturersResult = await db.query(
+      "SELECT COUNT(*) AS count FROM accounts WHERE role='teacher' "
+    );
+    const paymentsResult = await db.query(
+      "SELECT COUNT(*) AS count FROM student_fees"
+    );
+    const messagesResult = await db.query(
+      "SELECT COUNT(*) AS count FROM messages"
+    );
     // WHERE sender_id ='$1' OR reciever_id = '$1'
 
     res.json({
