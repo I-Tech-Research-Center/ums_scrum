@@ -1,0 +1,15 @@
+.divider {
+  display: flex;
+  align-items: center;
+  color: #FFFFFF;
+  margin: 15px 0;
+  font-size: 12px;
+}
+
+.line {
+  flex: 1;
+  height: 1px;
+  background-color: #9964ef;
+;
+  margin: 0 10px;
+}

@@ -1,0 +1,117 @@
+/* 🌟 Custom DataTable Styling for Purple Theme */
+
+/* Table Container */
+.table-container {
+  background: #f3f0fa; /* light purple background for the card */
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(59, 30, 119, 0.2);
+}
+
+/* Reset Bootstrap table background conflicts */
+.table.custom-datatable {
+  background: #fff !important; /* main table background */
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Table Header */
+.custom-datatable thead th {
+  background-color: #3B1E77 !important; /* main purple */
+  color: #fff !important;
+  text-align: center;
+  font-weight: bold;
+  padding: 12px !important;
+  border-bottom: none !important;
+}
+
+/* ✅ Purple striped rows */
+table .custom-datatable tbody tr.odd {
+  background-color: #F3F0FA !important; /* very light purple */
+}
+
+table .custom-datatable tbody tr.even {
+  background-color: #E6DDFA !important; /* light purple stripe */
+}
+
+/* ✅ Hover effect */
+table .custom-datatable tbody tr:hover {
+  background-color: #D4C1F7 !important; /* hover effect */
+  transition: background 0.3s ease;
+}
+
+/* Optional: selected row */
+table.custom-datatable tbody tr.selected {
+  background-color: #BFA0F7 !important;
+  color: #3B1E77 !important;
+  font-weight: bold;
+}
+
+
+
+/* Table Cells */
+.custom-datatable td {
+  padding: 10px !important;
+  vertical-align: middle !important;
+  text-align: center !important;
+  color: #3B1E77 !important;
+  font-weight: 500;
+  border-top: 1px solid #ddd !important;
+}
+
+/* Pagination Buttons */
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+  border-radius: 6px !important;
+  padding: 5px 10px !important;
+  margin: 2px !important;
+  background-color: #7A46E2 !important;
+  color: #fff !important;
+  border: none !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+  background-color: #3B1E77 !important;
+  color: #fff !important;
+  font-weight: bold !important;
+}
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+  background-color: #5E36C2 !important;
+  color: #fff !important;
+}
+
+/* Search Box */
+.dataTables_wrapper .dataTables_filter {
+  float: right !important;
+  margin-bottom: 15px !important;
+}
+.dataTables_wrapper .dataTables_filter input {
+  border: 2px solid #3B1E77 !important;
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  outline: none !important;
+  background: #fff !important;
+  width: 220px !important;
+  transition: 0.3s;
+}
+.dataTables_wrapper .dataTables_filter input:focus {
+  border-color: #7A46E2 !important;
+  box-shadow: 0 0 6px rgba(122, 70, 226, 0.4) !important;
+}
+
+/* Entries Dropdown */
+.dataTables_wrapper .dataTables_length select {
+  border: 2px solid #3B1E77 !important;
+  border-radius: 6px !important;
+  padding: 4px 8px !important;
+  outline: none !important;
+  background: #fff !important;
+  color: #3B1E77 !important;
+  font-weight: 500 !important;
+}
+
+/* Responsive toggle button for collapsed rows */
+table.dataTable.dtr-inline.collapsed > tbody > tr > td:first-child:before,
+table.dataTable.dtr-inline.collapsed > tbody > tr > th:first-child:before {
+  background-color: #3B1E77 !important;
+}

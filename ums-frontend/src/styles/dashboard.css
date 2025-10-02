@@ -1,0 +1,82 @@
+/* ========== General Layout ========== */
+.wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ========== Sidebar ========== */
+.main-sidebar {
+  width: 250px;
+  background-color: #222d32;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 15px 10px;
+}
+
+.main-panel{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background:transparent;
+}
+
+.brand-link {
+  display: block;
+  font-size: 1.25rem;
+  text-align: center;
+  color: #fff;
+  margin-bottom: 20px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.user-panel {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  border-bottom: 1px solid #444;
+}
+
+.user-panel .image img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.user-panel .info a {
+  color: #fff;
+  margin-left: 10px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav-sidebar {
+  list-style: none;
+  padding: 0;
+  margin-top: 15px;
+}
+
+.nav-sidebar .nav-item {
+  margin: 5px 0;
+}
+
+.nav-sidebar .nav-link {
+  display: flex;
+  align-items: center;
+  color: #b8c7ce;
+  padding: 10px;
+  border-radius: 6px;
+  transition: all 0.2s ease-in-out;
+  text-decoration: none;
+}
+
+.nav-sidebar .nav-link:hover,
+.nav-sidebar .nav-link.active {
+  background-color: #1e282c;
+  color: #fff;
+}
+
+.nav-sidebar .nav-icon {
+  margin-right: 10px;
+}

@@ -1,0 +1,10 @@
+.app {
+  min-height: 100vh;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: #3B1E77;
+}
+
+/* #211c2b #1c0940 #2f1c53*/
