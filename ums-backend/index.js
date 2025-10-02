@@ -6,20 +6,20 @@ const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 
+// Routes
 const authRoutes = require('./routes/auth');
-
-const dashboardRoutes = require("./routes/dashboardcards.js");
-
-
+const dashboardRoutes = require('./routes/dashboardcards');
+const studentsRoutes = require('./routes/studentsRoutes'); // ✅ new students routes
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-
+// Middleware
 app.use(helmet());
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: false }));
+
 
 // CORS: allow frontend origin and credentials
 app.use(cors({
@@ -27,24 +27,25 @@ app.use(cors({
   credentials: true,
 }));
 
-// basic rate limiter - tune for your needs
+// Basic rate limiter - tune for your needs
 app.use(rateLimit({
   windowMs: 60 * 1000, // 1 minute
   max: 200,
 }));
 
-
+// Root endpoint
 app.get('/', (req, res) => {
   res.send('Backend is running! Go to /api/health or /api/auth');
 });
 
-// routes
+// Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/dashboardcards', dashboardRoutes);
+app.use('/api/students', studentsRoutes); // ✅ attach students API
 
-app.use("/api/dashboardcards", dashboardRoutes);
-
-// health
+// Health check
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
-
+// Start server
 app.listen(PORT, () => console.log(`Backend running on port ${PORT}`));
+ 
