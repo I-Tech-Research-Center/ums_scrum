@@ -5,6 +5,7 @@ import SignUpBox from "./components/SignUpBox";
 import FogotPassword from "./components/FogotPassword";
 import Dashboard from "./pages/Dashboard";
 import DashboardStudent from "./pages/DashboardStudent";
+import DashboardTeacher from "./pages/DashboardTeacher";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'datatables.net-bs5/css/dataTables.bootstrap5.min.css';
 import "./App.css";
@@ -20,6 +21,7 @@ function App() {
           <Route path="/FogotPassword" element={<FogotPassword />} />
           <Route path="/dashboard" element={<Dashboard/>}  />
           <Route path="/students" element={<DashboardStudent/>}  />
+          <Route path="/teachers" element={<DashboardTeacher/>}  />
         </Routes>
       </div>
     </Router>

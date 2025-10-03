@@ -3,6 +3,7 @@ import axios from "axios";
 
 const API_URL = "http://localhost:5000/api/dashboardcards"; // existing
 
+// =================== Dashboard ===================
 export const getDashboardStats = async (userId) => {
   const res = await axios.get(`${API_URL}/stats/${userId}`, {
     withCredentials: true,
@@ -20,17 +21,49 @@ export const getActivityLogs = async () => {
   return res.data;
 };
 
-// ✅ New function to get students with enrollment info
+// =================== Students ===================
 export const getStudents = async () => {
-  const res = await axios.get("http://localhost:5000/api/students"); // adjust backend endpoint
-  return res.data; // expect array of objects: {id, name, contact, email, level_name, specialty_name, status, enrollment_status}
+  const res = await axios.get("http://localhost:5000/api/students");
+  return res.data;
+  // expected: [{id, name, contact, email, status, enrollment_status, level_name, specialty_name}]
 };
 
-// ✅ New function to toggle student account status
 export const toggleStudentStatus = async (studentId, newStatus) => {
   const res = await axios.patch(
     `http://localhost:5000/api/students/${studentId}/status`,
     { status: newStatus }
   );
   return res.data;
+};
+
+// =================== Teachers ===================
+export const getTeachers = async () => {
+  const res = await axios.get("http://localhost:5000/api/teachers");
+  return res.data;
+  /* expected:
+    [{
+      id, 
+      name, 
+      contact, 
+      email, 
+      status, 
+      enrollment_status: "enrolled"/"not enrolled",
+      course_count: number|"Not assigned"
+    }]
+  */
+};
+
+export const toggleTeacherStatus = async (teacherId, newStatus) => {
+  const res = await axios.patch(
+    `http://localhost:5000/api/teachers/${teacherId}/status`,
+    { status: newStatus }
+  );
+  return res.data;
+};
+
+export const getTeacherCourses = async (teacherId) => {
+  const res = await axios.get(
+    `http://localhost:5000/api/teachers/${teacherId}/courses`
+  );
+  return res.data; // ✅ directly an array now
 };
