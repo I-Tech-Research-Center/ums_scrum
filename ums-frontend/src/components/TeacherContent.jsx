@@ -89,7 +89,11 @@ const Dashboard = () => {
       const courses = await getTeacherCourses(teacherId);
 
       if (!courses.length) {
-        Swal.fire("No Courses", "This teacher has no assigned courses.", "info");
+        Swal.fire(
+          "No Course(s)",
+          "This teacher has no assigned courses.",
+          "info"
+        );
         return;
       }
 
@@ -101,7 +105,7 @@ const Dashboard = () => {
         .join("");
 
       Swal.fire({
-        title: "Assigned Courses",
+        title: "Assigned Course(s)",
         html: `<ul style="text-align:left">${courseList}</ul>`,
         icon: "info",
       });

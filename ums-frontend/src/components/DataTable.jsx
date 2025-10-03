@@ -1,5 +1,6 @@
 // src/components/DataTable.js
 import React, { useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom"; // ✅ import useNavigate
 import $ from "jquery";
 import "datatables.net-bs5";
 import "datatables.net-responsive-bs5";
@@ -18,6 +19,7 @@ const DataTable = ({
   onShowCourses,
 }) => {
   const tableRef = useRef();
+  const navigate = useNavigate(); // ✅ initialize navigate
 
   useEffect(() => {
     if (!tableRef.current) return;
@@ -27,14 +29,12 @@ const DataTable = ({
       $(tableRef.current).DataTable().destroy();
     }
 
-    // Initialize DataTable
     $(tableRef.current).DataTable({
       responsive: true,
       pageLength: 5,
       lengthMenu: [5, 10, 25, 50],
       data: data,
       columns: columns.map((col) => {
-        // ✅ Account Status Column → Button
         if (col === "Account Status") {
           return {
             data: null,
@@ -48,18 +48,17 @@ const DataTable = ({
           };
         }
 
-        // ✅ Enrollment Column → Assign Course Button
         if (col === "Enrollment") {
           return {
             data: null,
             render: function (rowData) {
               const id = rowData[columnKeys["ID"] || "id"];
-              return `<button class="btn btn-sm btn-primary enroll-btn" data-id="${id}">Assign Course</button>`;
+              // Render a link-styled button
+              return `<a href="/assign-course/${id}" class="btn btn-sm btn-primary enroll-btn" data-id="${id}">Assign Course</a>`;
             },
           };
         }
 
-        // ✅ Courses Assigned Column → Button using course_count from backend
         if (col === "Courses Assigned") {
           return {
             data: null,
@@ -73,7 +72,6 @@ const DataTable = ({
           };
         }
 
-        // ✅ Default: use columnKeys mapping
         return { data: columnKeys[col] || col.toLowerCase().replace(/\s+/g, "_") };
       }),
       language: {
@@ -84,24 +82,26 @@ const DataTable = ({
       },
     });
 
-    // ✅ Handle Account Status button click
+    // Account Status
     $(tableRef.current).on("click", ".status-btn", function () {
       const id = $(this).data("id");
       const status = $(this).data("status");
       if (onStatusToggle) onStatusToggle(id, status);
     });
 
-    // ✅ Handle Enrollment button click
-    $(tableRef.current).on("click", ".enroll-btn", function () {
+    // Enrollment → intercept link clicks to prevent page reload
+    $(tableRef.current).on("click", ".enroll-btn", function (e) {
+      e.preventDefault(); // ✅ prevent full page reload
       const id = $(this).data("id");
       if (onEnrollmentClick) onEnrollmentClick(id);
+      else navigate(`/assign-course/${id}`); // ✅ navigate declaratively
     });
 
-    // ✅ Handle Courses Assigned click
+    // Courses Assigned
     $(tableRef.current).on("click", ".courses-btn", function () {
       const id = $(this).data("id");
       const teacher = data.find((t) => t.id === id);
-      if (teacher && onShowCourses) onShowCourses(id, teacher.courses); // pass full courses array
+      if (teacher && onShowCourses) onShowCourses(id, teacher.courses);
     });
 
     return () => {
@@ -109,7 +109,7 @@ const DataTable = ({
       $(tableRef.current).off("click", ".enroll-btn");
       $(tableRef.current).off("click", ".courses-btn");
     };
-  }, [data, columns, columnKeys, onStatusToggle, onEnrollmentClick, onShowCourses]);
+  }, [data, columns, columnKeys, onStatusToggle, onEnrollmentClick, onShowCourses, navigate]);
 
   return (
     <div className="table-container">
