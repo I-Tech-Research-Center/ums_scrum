@@ -67,3 +67,10 @@ export const getTeacherCourses = async (teacherId) => {
   );
   return res.data; // ✅ directly an array now
 };
+
+// =================== Student Payment ===================
+export const getPayments = async () => {
+  const res = await axios.get("http://localhost:5000/api/payment");
+  return res.data;
+  // expected: [{id, name, level_name, specialty_name, total_paid, total_dues, payment_status}]
+};

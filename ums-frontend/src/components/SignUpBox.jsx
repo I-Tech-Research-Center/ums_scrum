@@ -21,11 +21,7 @@ function RegisterBox() {
 
   const options2 = [
     { placeholder: "Role", value: "" },
-    { placeholder: "Admin", value: "admin" },
     { placeholder: "Student", value: "student" },
-    { placeholder: "Secretory", value: "secretary" },
-    { placeholder: "Accountant", value: "accountant" },
-    { placeholder: "Lecturer", value: "teacher" },
   ];
 
   const [step, setStep] = useState(1);

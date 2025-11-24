@@ -11,6 +11,7 @@ const authRoutes = require('./routes/auth');
 const dashboardRoutes = require('./routes/dashboardcards');
 const studentsRoutes = require('./routes/studentsRoutes'); 
 const teachersRoutes = require('./routes/teachersRoutes'); 
+const paymentRoutes = require('./routes/paymentRoutes'); 
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -44,6 +45,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/dashboardcards', dashboardRoutes);
 app.use('/api/students', studentsRoutes);
 app.use('/api/teachers', teachersRoutes);
+app.use('/api/payment', paymentRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => res.json({ ok: true }));

@@ -80,7 +80,7 @@ const Dashboard = () => {
           <DashboardCard
             icon={<FaChalkboardTeacher />}
             title="Total Teachers"
-            value={`${stats.lecturers-1} lecturers`}
+            value={`${stats.lecturers - 1} lecturers`}
             progress={100}
             color="#7a46e2"
             link="/teachers"
@@ -115,7 +115,11 @@ const Dashboard = () => {
           <p>Today is {today} &nbsp;&nbsp;</p>
         </div>
         <div className="card-body">
-          <ButtonLink text="Add Student" link="/enroll" icon={<FaUserPlus />} />
+          <ButtonLink 
+          text="Enroll User" 
+          link="/enroll-user" 
+          icon={<FaUserPlus />} 
+          />
           <ButtonLink
             text="Record Payment"
             link="/record-payment"
